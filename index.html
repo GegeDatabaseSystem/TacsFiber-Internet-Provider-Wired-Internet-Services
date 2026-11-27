@@ -8,11 +8,13 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="TacsFiber Internet Provider Wired Internet Services — Danao City &amp; Carmen, Cebu">
     <meta property="og:description" content="Mabilis at Maaasahang Unlimited Pure Fiber Internet sa Danao City at Carmen, Cebu. Highlight PLAN 999 (35 MBPS) at iba pang plans hanggang 100 MBPS.">
-    <meta property="og:image" content="logo.png">
+    <meta property="og:image" content="og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TacsFiber Internet Provider Wired Internet Services">
     <meta name="twitter:description" content="Unlimited Pure Fiber Internet sa Danao City &amp; Carmen, Cebu. Direct SMS &amp; Facebook support.">
-    <meta name="twitter:image" content="logo.png">
+    <meta name="twitter:image" content="og-banner.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -805,7 +807,7 @@
         function normalizeAreaText(text) {
             return (text || '')
                 .toLowerCase()
-                .replace(/\b(barangay|brgy\.?|sitio|purok|city|municipality|cebu|danao|carmen)\b/g, ' ')
+                .replace(/(barangay|brgy\.?|sitio|purok|city|municipality|cebu|danao|carmen)/g, ' ')
                 .replace(/[^a-z0-9]+/g, ' ')
                 .trim();
         }
