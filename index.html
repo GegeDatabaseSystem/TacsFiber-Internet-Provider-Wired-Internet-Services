@@ -549,12 +549,18 @@
                         <p class="text-[11px] font-bold text-[#701439] uppercase tracking-wider">Piliin kung saan ipapadala ang Application:</p>
                         <div class="grid sm:grid-cols-2 gap-2.5">
                             <button type="button" onclick="sendApplication('sms')"
-                                class="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition cursor-pointer flex items-center justify-center space-x-2">
+                                class="w-full py-3 px-3 rounded-xl cta-primary text-white font-bold text-xs transition cursor-pointer flex items-center justify-center space-x-2">
                                 <i class="fa-solid fa-comment-sms text-sm"></i><span>Send to Mobile (SMS)</span>
                             </button>
                             <button type="button" onclick="sendApplication('fb')"
                                 class="w-full py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition cursor-pointer flex items-center justify-center space-x-2">
                                 <i class="fa-brands fa-facebook text-sm"></i><span>Send to Facebook</span>
+                            </button>
+                        </div>
+                        <div class="flex justify-end pt-0.5">
+                            <button type="button" onclick="document.getElementById('application-form').reset(); document.getElementById('app-result').classList.add('hidden');"
+                                class="text-[11px] font-semibold text-[#701439]/75 hover:text-[#9d175d] cursor-pointer transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Clear Application Form
                             </button>
                         </div>
                     </div>
@@ -666,6 +672,12 @@
                             <button type="button" onclick="sendComplaint('fb')"
                                 class="w-full py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition cursor-pointer flex items-center justify-center space-x-2">
                                 <i class="fa-brands fa-facebook text-sm"></i><span>Send to Facebook</span>
+                            </button>
+                        </div>
+                        <div class="flex justify-end pt-0.5">
+                            <button type="button" onclick="document.getElementById('complaint-form').reset(); document.getElementById('cmp-result').classList.add('hidden');"
+                                class="text-[11px] font-semibold text-[#701439]/75 hover:text-[#9d175d] cursor-pointer transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Clear Complain Form
                             </button>
                         </div>
                     </div>
@@ -865,6 +877,12 @@
         </div>
     </main>
 
+    <!-- SUBTLE BACK TO TOP BUTTON -->
+    <a href="#top" onclick="handleNavTarget(event, 'full', '#top')" aria-label="Back to Top"
+        class="hidden md:inline-flex fixed bottom-5 right-5 z-30 w-10 h-10 rounded-full bg-[#961458]/90 hover:bg-[#be185d] text-amber-200 border border-pink-200/35 shadow-lg items-center justify-center transition">
+        <i class="fa-solid fa-arrow-up text-xs"></i>
+    </a>
+
     <!-- STICKY MOBILE QUICK ACTION BAR -->
     <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#9d175d]/95 backdrop-blur border-t border-pink-300/30 px-3 py-2.5 flex items-center gap-2 shadow-2xl">
         <a href="#complain" onclick="handleNavTarget(event, 'full', '#complain')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#831843] text-amber-200 border border-pink-300/30 font-bold text-xs text-center">
@@ -1051,26 +1069,40 @@
         }
 
         async function measureDownloadMbps(onTick) {
-            const url = `https://speed.cloudflare.com/__down?bytes=15000000&r=${Date.now()}`;
-            const start = performance.now();
-            const resp = await fetch(url, { cache: 'no-store' });
-            if (!resp.body) {
-                const buf = await resp.arrayBuffer();
-                const sec = Math.max(0.05, (performance.now() - start) / 1000);
-                return ((buf.byteLength * 8) / (1000 * 1000)) / sec;
+            const urls = [
+                `https://speed.cloudflare.com/__down?bytes=15000000&r=${Date.now()}`,
+                `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}`
+            ];
+            let lastErr = null;
+            for (const url of urls) {
+                try {
+                    const start = performance.now();
+                    const resp = await fetch(url, { cache: 'no-store' });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    if (!resp.body) {
+                        const buf = await resp.arrayBuffer();
+                        const sec = Math.max(0.05, (performance.now() - start) / 1000);
+                        if (onTick) onTick(((buf.byteLength * 8) / (1000 * 1000)) / sec, 85);
+                        return ((buf.byteLength * 8) / (1000 * 1000)) / sec;
+                    }
+                    const reader = resp.body.getReader();
+                    let received = 0;
+                    const expectedTotal = url.includes('15000000') ? 15000000 : 10485760;
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        received += value.byteLength;
+                        const elapsed = Math.max(0.05, (performance.now() - start) / 1000);
+                        const liveMbps = ((received * 8) / (1000 * 1000)) / elapsed;
+                        if (onTick) onTick(liveMbps, Math.min(85, Math.round((received / expectedTotal) * 85)));
+                    }
+                    const totalSec = Math.max(0.05, (performance.now() - start) / 1000);
+                    return ((received * 8) / (1000 * 1000)) / totalSec;
+                } catch (err) {
+                    lastErr = err;
+                }
             }
-            const reader = resp.body.getReader();
-            let received = 0;
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                received += value.byteLength;
-                const elapsed = Math.max(0.05, (performance.now() - start) / 1000);
-                const liveMbps = ((received * 8) / (1000 * 1000)) / elapsed;
-                if (onTick) onTick(liveMbps, Math.min(85, Math.round((received / 15000000) * 85)));
-            }
-            const totalSec = Math.max(0.05, (performance.now() - start) / 1000);
-            return ((received * 8) / (1000 * 1000)) / totalSec;
+            throw lastErr || new Error('Download test failed');
         }
 
         async function measureUploadMbps(onTick) {
