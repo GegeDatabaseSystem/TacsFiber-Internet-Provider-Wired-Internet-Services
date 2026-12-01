@@ -11,8 +11,8 @@
     <meta property="og:url" content="https://tacsfiberwebsite.vercel.app/">
     <meta property="og:title" content="TacsFiber PLAN 999 (35 MBPS) — Unlimited Pure Fiber Internet">
     <meta property="og:description" content="TacsFiber PLAN 999 (35 MBPS, ₱999/mo) sa Danao City &amp; Carmen, Cebu! Unlimited fiber, walang data cap, at may plans mula 25 MBPS hanggang 100 MBPS.">
-    <meta property="og:image" content="https://tacsfiberwebsite.vercel.app/og-banner.png">
-    <meta property="og:image:secure_url" content="https://tacsfiberwebsite.vercel.app/og-banner.png">
+    <meta property="og:image" content="https://tacsfiberwebsite.vercel.app/og-banner.png?v=3">
+    <meta property="og:image:secure_url" content="https://tacsfiberwebsite.vercel.app/og-banner.png?v=3">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -22,8 +22,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TacsFiber PLAN 999 (35 MBPS) — Unlimited Pure Fiber">
     <meta name="twitter:description" content="PLAN 999 (35 MBPS) sa Danao City &amp; Carmen, Cebu. Unlimited pure fiber, plans mula 25 MBPS hanggang 100 MBPS.">
-    <meta name="twitter:image" content="https://tacsfiberwebsite.vercel.app/og-banner.png">
-
+    <meta name="twitter:image" content="https://tacsfiberwebsite.vercel.app/og-banner.png?v=3">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -140,6 +139,7 @@
             <div class="hidden lg:flex items-center space-x-5 text-xs font-semibold text-pink-50 shrink-0">
                 <a href="#plans" onclick="handleNavTarget(event, 'plans')" class="hover:text-amber-200 transition">Internet Plans</a>
                 <a href="#finder" onclick="handleNavTarget(event, 'full', '#finder')" class="hover:text-amber-200 transition">Plan Finder</a>
+                <a href="#speedtest" onclick="handleNavTarget(event, 'full', '#speedtest')" class="hover:text-amber-200 transition">Speedtest</a>
                 <a href="#apply" onclick="handleNavTarget(event, 'full', '#apply')" class="hover:text-amber-200 transition">Apply Online</a>
                 <a href="#complain" onclick="handleNavTarget(event, 'full', '#complain')" class="hover:text-amber-200 transition">Report Issue</a>
                 <a href="#coverage" onclick="handleNavTarget(event, 'full', '#coverage')" class="hover:text-amber-200 transition">Coverage &amp; FAQ</a>
@@ -182,6 +182,9 @@
                         <button type="button" onclick="openIsolatedPlansView()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white shadow-lg shadow-emerald-950/30 transition flex items-center space-x-2 cursor-pointer">
                             <i class="fa-solid fa-bolt"></i><span>Tingnan ang Internet Plans</span>
                         </button>
+                        <a href="#speedtest" class="px-4 py-3 rounded-xl bg-[#9d175d] hover:bg-[#831843] border border-pink-200/35 font-bold text-sm text-amber-200 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-gauge-high"></i><span>Speedtest</span>
+                        </a>
                         <a href="#complain" class="px-5 py-3 rounded-xl bg-[#831843] hover:bg-[#701439] border border-pink-200/35 font-bold text-sm text-white transition flex items-center space-x-2">
                             <i class="fa-solid fa-headset text-amber-200"></i><span>Mag-Report ng Line / Modem Issue</span>
                         </a>
@@ -351,6 +354,74 @@
 
                 <div id="finder-output" class="mt-5 grid md:grid-cols-12 gap-5 items-center text-xs">
                     <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TACS FIBER SPEEDTEST SECTION -->
+        <section id="speedtest" class="max-w-4xl mx-auto px-4 pb-12">
+            <div class="text-center max-w-2xl mx-auto mb-5 space-y-1.5">
+                <span class="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#9d175d] border border-pink-200 text-[10px] font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-gauge-high mr-1"></i>Subscriber Speed Check
+                </span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-[#500724]">TacsFiber Speedtest</h2>
+                <p class="text-xs md:text-sm text-[#701439]/85">
+                    Sukatin ang koneksyon mo at ikumpara sa napiling <strong>TacsFiber</strong> plan. Kung may issue, puwedeng i-attach agad ang resulta sa <strong>Complain</strong> form.
+                </p>
+            </div>
+
+            <div class="bg-[#fff5f9] rounded-3xl border border-pink-200 shadow-md p-6 md:p-8 space-y-5 text-xs">
+                <div class="grid sm:grid-cols-2 gap-3 items-end">
+                    <div>
+                        <label class="block font-bold text-[#500724] mb-1">Plan na Kinukumpara</label>
+                        <select id="st-plan-select"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-pink-50/80 font-bold text-[#500724] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#e7298a]/25 focus:border-[#e7298a] transition">
+                            <option value="25" data-label="Plan 699 (25 MBPS)">Plan 699 — 25 MBPS</option>
+                            <option value="30" data-label="PLAN 899 (30 MBPS)">PLAN 899 — 30 MBPS</option>
+                            <option value="35" data-label="PLAN 999 (35 MBPS)" selected>★ PLAN 999 — 35 MBPS (Highlight)</option>
+                            <option value="40" data-label="PLAN 1299 (40 MBPS)">PLAN 1299 — 40 MBPS</option>
+                            <option value="50" data-label="Plan 1499 (50 MBPS)">Plan 1499 — 50 MBPS</option>
+                            <option value="75" data-label="PLAN 1799 (75 MBPS)">PLAN 1799 — 75 MBPS</option>
+                            <option value="100" data-label="PLAN 2199 (100 MBPS)">PLAN 2199 — 100 MBPS</option>
+                        </select>
+                    </div>
+                    <button type="button" id="st-run-btn" onclick="runTacsSpeedtest()"
+                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition cursor-pointer flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-play"></i><span>Start Speedtest</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-white rounded-2xl border border-pink-200 p-4">
+                        <p class="text-[11px] font-bold text-[#701439]/80 uppercase">Ping</p>
+                        <p id="st-ping" class="text-xl md:text-2xl font-extrabold text-[#500724] mt-1">-- <span class="text-xs font-semibold">ms</span></p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-pink-200 p-4">
+                        <p class="text-[11px] font-bold text-[#701439]/80 uppercase">Download</p>
+                        <p id="st-down" class="text-xl md:text-2xl font-extrabold text-[#be185d] mt-1">-- <span class="text-xs font-semibold">Mbps</span></p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-pink-200 p-4">
+                        <p class="text-[11px] font-bold text-[#701439]/80 uppercase">Upload</p>
+                        <p id="st-up" class="text-xl md:text-2xl font-extrabold text-emerald-700 mt-1">-- <span class="text-xs font-semibold">Mbps</span></p>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-[#500724]">
+                        <span id="st-status">Handa nang mag-test</span>
+                        <span id="st-progress-text">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-pink-100 overflow-hidden">
+                        <div id="st-progress-bar" class="h-full w-0 bg-[#e7298a] transition-all duration-150"></div>
+                    </div>
+                </div>
+
+                <div id="st-summary" class="hidden p-4 rounded-2xl bg-pink-100/75 border border-pink-200 text-[#500724] space-y-2.5">
+                    <p id="st-summary-text" class="font-semibold leading-relaxed"></p>
+                    <button type="button" onclick="attachSpeedtestToComplain()"
+                        class="px-4 py-2 rounded-xl bg-[#831843] hover:bg-[#701439] text-amber-200 font-bold text-xs inline-flex items-center space-x-1.5 cursor-pointer transition">
+                        <i class="fa-solid fa-paperclip"></i><span>Attach Result to Complain Form</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -938,6 +1009,137 @@
             `;
         }
 
+        let lastSpeedtestSummary = '';
+
+        async function measurePingMs() {
+            const samples = [];
+            for (let i = 0; i < 3; i++) {
+                const start = performance.now();
+                try {
+                    await fetch(`${window.location.pathname}?ping=${Date.now()}_${i}`, {
+                        cache: 'no-store'
+                    });
+                    samples.push(Math.max(1, Math.round(performance.now() - start)));
+                } catch (_) {
+                    samples.push(15);
+                }
+            }
+            return Math.min(...samples);
+        }
+
+        async function measureDownloadMbps(onTick) {
+            const url = `https://speed.cloudflare.com/__down?bytes=15000000&r=${Date.now()}`;
+            const start = performance.now();
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.body) {
+                const buf = await resp.arrayBuffer();
+                const sec = Math.max(0.05, (performance.now() - start) / 1000);
+                return ((buf.byteLength * 8) / (1000 * 1000)) / sec;
+            }
+            const reader = resp.body.getReader();
+            let received = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                received += value.byteLength;
+                const elapsed = Math.max(0.05, (performance.now() - start) / 1000);
+                const liveMbps = ((received * 8) / (1000 * 1000)) / elapsed;
+                if (onTick) onTick(liveMbps, Math.min(85, Math.round((received / 15000000) * 85)));
+            }
+            const totalSec = Math.max(0.05, (performance.now() - start) / 1000);
+            return ((received * 8) / (1000 * 1000)) / totalSec;
+        }
+
+        async function measureUploadMbps(onTick) {
+            const payload = new Uint8Array(4 * 1024 * 1024);
+            const start = performance.now();
+            try {
+                await fetch(`https://speed.cloudflare.com/__up?r=${Date.now()}`, {
+                    method: 'POST',
+                    body: payload,
+                    cache: 'no-store'
+                });
+                const sec = Math.max(0.05, (performance.now() - start) / 1000);
+                if (onTick) onTick(100);
+                return ((payload.byteLength * 8) / (1000 * 1000)) / sec;
+            } catch (_) {
+                if (onTick) onTick(100);
+                return 0;
+            }
+        }
+
+        async function runTacsSpeedtest() {
+            const btn = document.getElementById('st-run-btn');
+            const pingEl = document.getElementById('st-ping');
+            const downEl = document.getElementById('st-down');
+            const upEl = document.getElementById('st-up');
+            const statusEl = document.getElementById('st-status');
+            const progBar = document.getElementById('st-progress-bar');
+            const progText = document.getElementById('st-progress-text');
+            const summaryBox = document.getElementById('st-summary');
+            const summaryText = document.getElementById('st-summary-text');
+            const planSelect = document.getElementById('st-plan-select');
+
+            const targetMbps = Number(planSelect ? planSelect.value : 35);
+            const planLabel = planSelect && planSelect.selectedOptions[0]
+                ? planSelect.selectedOptions[0].getAttribute('data-label')
+                : `PLAN (${targetMbps} MBPS)`;
+
+            if (btn) btn.disabled = true;
+            if (summaryBox) summaryBox.classList.add('hidden');
+            pingEl.innerHTML = '-- <span class="text-xs font-semibold">ms</span>';
+            downEl.innerHTML = '-- <span class="text-xs font-semibold">Mbps</span>';
+            upEl.innerHTML = '-- <span class="text-xs font-semibold">Mbps</span>';
+
+            try {
+                statusEl.textContent = 'Sinusukat ang Ping...';
+                progBar.style.width = '15%';
+                progText.textContent = '15%';
+                const ping = await measurePingMs();
+                pingEl.innerHTML = `${ping} <span class="text-xs font-semibold">ms</span>`;
+
+                statusEl.textContent = 'Sinusukat ang Download speed...';
+                const down = await measureDownloadMbps((liveMbps, pct) => {
+                    downEl.innerHTML = `${liveMbps.toFixed(1)} <span class="text-xs font-semibold">Mbps</span>`;
+                    progBar.style.width = `${pct}%`;
+                    progText.textContent = `${pct}%`;
+                });
+                downEl.innerHTML = `${down.toFixed(1)} <span class="text-xs font-semibold">Mbps</span>`;
+
+                statusEl.textContent = 'Sinusukat ang Upload speed...';
+                progBar.style.width = '90%';
+                progText.textContent = '90%';
+                const up = await measureUploadMbps((pct) => {
+                    progBar.style.width = `${pct}%`;
+                    progText.textContent = `${pct}%`;
+                });
+                upEl.innerHTML = `${up.toFixed(1)} <span class="text-xs font-semibold">Mbps</span>`;
+
+                const ratioPct = Math.round((down / Math.max(1, targetMbps)) * 100);
+                statusEl.textContent = 'Tapos na ang Speedtest';
+                lastSpeedtestSummary = `Speedtest (${planLabel}): Ping ${ping}ms | Down ${down.toFixed(1)} Mbps | Up ${up.toFixed(1)} Mbps (${ratioPct}% of ${targetMbps} Mbps)`;
+                summaryText.textContent = `${lastSpeedtestSummary}.`;
+                summaryBox.classList.remove('hidden');
+            } catch (err) {
+                statusEl.textContent = 'May error sa pagsukat—subukan ulit o i-check ang koneksyon.';
+                summaryText.textContent = 'Hindi naabot ang test endpoint (maaaring naka-block sa network/firewall o offline).';
+                summaryBox.classList.remove('hidden');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function attachSpeedtestToComplain() {
+            if (!lastSpeedtestSummary) return;
+            const desc = document.getElementById('cmp-desc');
+            if (desc) {
+                const current = desc.value.trim();
+                desc.value = current ? `${current}
+${lastSpeedtestSummary}` : lastSpeedtestSummary;
+            }
+            exitIsolatedPlansToFullPage('#complain');
+        }
+
         function checkAreaCoverage() {
             const input = document.getElementById('cov-input');
             const box = document.getElementById('cov-result');
@@ -1322,7 +1524,8 @@
                 `Address/Landmark: ${address}`,
                 `Plan: ${plan}`,
                 `Preferred Date: ${prefDate}`
-            ].join('\n');
+            ].join('
+');
 
             if (channel === 'sms') {
                 showSmsPreview(message, 'app-result');
@@ -1354,7 +1557,8 @@
                 `Issue: ${issue}`,
                 `Modem Light: ${modem}`,
                 `Details/Landmark: ${desc}`
-            ].join('\n');
+            ].join('
+');
 
             if (channel === 'sms') {
                 showSmsPreview(message, 'cmp-result');
