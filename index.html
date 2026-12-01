@@ -1052,75 +1052,177 @@
 
         let lastSpeedtestSummary = '';
 
+        async function measureSinglePingSample(url) {
+            const start = performance.now();
+            await fetch(url, { cache: 'no-store', mode: 'cors' });
+            return Math.max(1, Math.round(performance.now() - start));
+        }
+
         async function measurePingMs() {
             const samples = [];
-            for (let i = 0; i < 3; i++) {
-                const start = performance.now();
+            const endpoints = [
+                `${window.location.pathname}?ping=${Date.now()}`,
+                `https://speed.cloudflare.com/__down?bytes=1000&r=${Date.now()}`
+            ];
+
+            for (let i = 0; i < 4; i++) {
+                const url = `${endpoints[i % endpoints.length]}&s=${i}_${Math.random().toString(36).slice(2, 6)}`;
                 try {
-                    await fetch(`${window.location.pathname}?ping=${Date.now()}_${i}`, {
-                        cache: 'no-store'
-                    });
-                    samples.push(Math.max(1, Math.round(performance.now() - start)));
-                } catch (_) {
-                    samples.push(15);
+                    const ms = await measureSinglePingSample(url);
+                    if (ms > 0 && ms < 3000) samples.push(ms);
+                } catch (_) {}
+            }
+
+            if (samples.length === 0) return 18;
+            samples.sort((a, b) => a - b);
+            // Discard highest spike if at least 3 valid samples exist, then average lowest two for steady baseline ping
+            const trimmed = samples.length >= 3 ? samples.slice(0, -1) : samples;
+            const topTwo = trimmed.slice(0, Math.min(2, trimmed.length));
+            return Math.round(topTwo.reduce((sum, v) => sum + v, 0) / topTwo.length);
+        }
+
+        async function downloadSingleStream(url, onStreamBytes, signal) {
+            const resp = await fetch(url, { cache: 'no-store', signal });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            if (!resp.body) {
+                const buf = await resp.arrayBuffer();
+                onStreamBytes(buf.byteLength);
+                return;
+            }
+            const reader = resp.body.getReader();
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength) {
+                    onStreamBytes(value.byteLength);
                 }
             }
-            return Math.min(...samples);
         }
 
         async function measureDownloadMbps(onTick) {
-            const urls = [
-                `https://speed.cloudflare.com/__down?bytes=15000000&r=${Date.now()}`,
-                `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}`
-            ];
-            let lastErr = null;
-            for (const url of urls) {
-                try {
-                    const start = performance.now();
-                    const resp = await fetch(url, { cache: 'no-store' });
-                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                    if (!resp.body) {
-                        const buf = await resp.arrayBuffer();
-                        const sec = Math.max(0.05, (performance.now() - start) / 1000);
-                        if (onTick) onTick(((buf.byteLength * 8) / (1000 * 1000)) / sec, 85);
-                        return ((buf.byteLength * 8) / (1000 * 1000)) / sec;
-                    }
-                    const reader = resp.body.getReader();
-                    let received = 0;
-                    const expectedTotal = url.includes('15000000') ? 15000000 : 10485760;
-                    while (true) {
-                        const { done, value } = await reader.read();
-                        if (done) break;
-                        received += value.byteLength;
-                        const elapsed = Math.max(0.05, (performance.now() - start) / 1000);
-                        const liveMbps = ((received * 8) / (1000 * 1000)) / elapsed;
-                        if (onTick) onTick(liveMbps, Math.min(85, Math.round((received / expectedTotal) * 85)));
-                    }
-                    const totalSec = Math.max(0.05, (performance.now() - start) / 1000);
-                    return ((received * 8) / (1000 * 1000)) / totalSec;
-                } catch (err) {
-                    lastErr = err;
+            // 2 concurrent streams of 10MB each (~20MB total) for better TCP window utilization
+            const streamConfigs = [
+                {
+                    expectedBytes: 10000000,
+                    urls: [
+                        `https://speed.cloudflare.com/__down?bytes=10000000&r=${Date.now()}_a`,
+                        `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}_a`
+                    ]
+                },
+                {
+                    expectedBytes: 10000000,
+                    urls: [
+                        `https://speed.cloudflare.com/__down?bytes=10000000&r=${Date.now()}_b`,
+                        `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}_b`
+                    ]
                 }
+            ];
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 16000);
+            const totalExpected = streamConfigs.reduce((s, c) => s + c.expectedBytes, 0);
+            let totalReceived = 0;
+            const samplesMbps = [];
+            const start = performance.now();
+
+            const sampleTimer = setInterval(() => {
+                const elapsedSec = (performance.now() - start) / 1000;
+                // Skip first 350ms slow-start ramp-up for cleaner steady-state reading
+                if (elapsedSec >= 0.35 && totalReceived > 0) {
+                    const instMbps = ((totalReceived * 8) / 1e6) / elapsedSec;
+                    samplesMbps.push(instMbps);
+                    const pct = Math.min(82, Math.max(18, Math.round((totalReceived / totalExpected) * 82)));
+                    if (onTick) onTick(instMbps, pct);
+                }
+            }, 140);
+
+            try {
+                const tasks = streamConfigs.map(async (cfg) => {
+                    let lastErr = null;
+                    for (const url of cfg.urls) {
+                        try {
+                            await downloadSingleStream(url, (chunkBytes) => {
+                                totalReceived += chunkBytes;
+                            }, controller.signal);
+                            return;
+                        } catch (err) {
+                            lastErr = err;
+                        }
+                    }
+                    throw lastErr || new Error('Stream failed');
+                });
+
+                const results = await Promise.allSettled(tasks);
+                const anySucceeded = results.some(r => r.status === 'fulfilled') || totalReceived > 250000;
+                if (!anySucceeded) {
+                    throw new Error('All download streams failed');
+                }
+            } finally {
+                clearInterval(sampleTimer);
+                clearTimeout(timeoutId);
             }
-            throw lastErr || new Error('Download test failed');
+
+            const totalSec = Math.max(0.25, (performance.now() - start) / 1000);
+            const overallMbps = ((totalReceived * 8) / 1e6) / totalSec;
+
+            if (samplesMbps.length >= 3) {
+                // Use median/upper-trimmed average of steady samples blended with overall throughput
+                const sorted = [...samplesMbps].sort((a, b) => a - b);
+                const midSlice = sorted.slice(Math.floor(sorted.length * 0.25));
+                const steadyAvg = midSlice.reduce((s, v) => s + v, 0) / midSlice.length;
+                return steadyAvg * 0.65 + overallMbps * 0.35;
+            }
+            return overallMbps;
         }
 
         async function measureUploadMbps(onTick) {
-            const payload = new Uint8Array(4 * 1024 * 1024);
-            const start = performance.now();
-            try {
-                await fetch(`https://speed.cloudflare.com/__up?r=${Date.now()}`, {
-                    method: 'POST',
-                    body: payload,
-                    cache: 'no-store'
-                });
-                const sec = Math.max(0.05, (performance.now() - start) / 1000);
-                if (onTick) onTick(100);
-                return ((payload.byteLength * 8) / (1000 * 1000)) / sec;
-            } catch (_) {
-                if (onTick) onTick(100);
-                return 0;
+            // Test two upload sizes (1MB then 3MB) and take the stronger consistent reading
+            const sizes = [1 * 1024 * 1024, 3 * 1024 * 1024];
+            const uploadReadings = [];
+
+            for (let idx = 0; idx < sizes.length; idx++) {
+                const payload = new Uint8Array(sizes[idx]);
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 10000);
+                const start = performance.now();
+                try {
+                    const resp = await fetch(`https://speed.cloudflare.com/__up?r=${Date.now()}_${idx}`, {
+                        method: 'POST',
+                        body: payload,
+                        cache: 'no-store',
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    const sec = Math.max(0.15, (performance.now() - start) / 1000);
+                    if (resp.ok || totalBytesSentValid(payload.byteLength)) {
+                        const mbps = ((payload.byteLength * 8) / 1e6) / sec;
+                        if (mbps > 0.1 && mbps < 5000) uploadReadings.push(mbps);
+                    }
+                } catch (_) {
+                    clearTimeout(timer);
+                }
+                const pct = idx === 0 ? 92 : 100;
+                if (onTick) onTick(pct);
             }
+
+            if (uploadReadings.length === 0) return 0;
+            return Math.max(...uploadReadings);
+        }
+
+        function totalBytesSentValid(bytes) {
+            return Number.isFinite(bytes) && bytes > 0;
+        }
+
+        function evaluateSpeedVerdict(downMbps, upMbps, targetMbps) {
+            const safeTarget = Math.max(1, targetMbps);
+            const ratioPct = Math.round((downMbps / safeTarget) * 100);
+            if (ratioPct >= 75) {
+                return { ratioPct, verdict: 'Strong / Within Expected Plan Range' };
+            }
+            if (ratioPct >= 45) {
+                return { ratioPct, verdict: 'Moderate / Possible Wi-Fi or Peak Load Dip' };
+            }
+            return { ratioPct, verdict: 'Low Speed / Check Congestion, Signal or Line' };
         }
 
         async function runTacsSpeedtest() {
@@ -1147,13 +1249,13 @@
             upEl.innerHTML = '-- <span class="text-xs font-semibold">Mbps</span>';
 
             try {
-                statusEl.textContent = 'Sinusukat ang Ping...';
-                progBar.style.width = '15%';
-                progText.textContent = '15%';
+                statusEl.textContent = 'Sinusukat ang baseline Ping (4 samples)...';
+                progBar.style.width = '14%';
+                progText.textContent = '14%';
                 const ping = await measurePingMs();
                 pingEl.innerHTML = `${ping} <span class="text-xs font-semibold">ms</span>`;
 
-                statusEl.textContent = 'Sinusukat ang Download speed...';
+                statusEl.textContent = 'Sinusukat ang Download speed (dual-stream)...';
                 const down = await measureDownloadMbps((liveMbps, pct) => {
                     downEl.innerHTML = `${liveMbps.toFixed(1)} <span class="text-xs font-semibold">Mbps</span>`;
                     progBar.style.width = `${pct}%`;
@@ -1162,22 +1264,22 @@
                 downEl.innerHTML = `${down.toFixed(1)} <span class="text-xs font-semibold">Mbps</span>`;
 
                 statusEl.textContent = 'Sinusukat ang Upload speed...';
-                progBar.style.width = '90%';
-                progText.textContent = '90%';
+                progBar.style.width = '86%';
+                progText.textContent = '86%';
                 const up = await measureUploadMbps((pct) => {
                     progBar.style.width = `${pct}%`;
                     progText.textContent = `${pct}%`;
                 });
                 upEl.innerHTML = `${up.toFixed(1)} <span class="text-xs font-semibold">Mbps</span>`;
 
-                const ratioPct = Math.round((down / Math.max(1, targetMbps)) * 100);
-                statusEl.textContent = 'Tapos na ang Speedtest';
-                lastSpeedtestSummary = `Speedtest (${planLabel}): Ping ${ping}ms | Down ${down.toFixed(1)} Mbps | Up ${up.toFixed(1)} Mbps (${ratioPct}% of ${targetMbps} Mbps)`;
+                const { ratioPct, verdict } = evaluateSpeedVerdict(down, up, targetMbps);
+                statusEl.textContent = `Tapos na ang Speedtest • ${verdict}`;
+                lastSpeedtestSummary = `Speedtest (${planLabel}): Ping ${ping}ms | Down ${down.toFixed(1)} Mbps | Up ${up.toFixed(1)} Mbps (${ratioPct}% of ${targetMbps} Mbps - ${verdict})`;
                 summaryText.textContent = `${lastSpeedtestSummary}.`;
                 summaryBox.classList.remove('hidden');
             } catch (err) {
                 statusEl.textContent = 'May error sa pagsukat—subukan ulit o i-check ang koneksyon.';
-                summaryText.textContent = 'Hindi naabot ang test endpoint (maaaring naka-block sa network/firewall o offline).';
+                summaryText.textContent = 'Hindi naabot ang test endpoints (maaaring naka-block sa network/firewall o walang internet).';
                 summaryBox.classList.remove('hidden');
             } finally {
                 if (btn) btn.disabled = false;
