@@ -158,6 +158,7 @@
                 <a href="#plans" onclick="handleNavTarget(event, 'plans')" class="hover:text-amber-200 transition">Internet Plans</a>
                 <a href="#finder" onclick="handleNavTarget(event, 'full', '#finder')" class="hover:text-amber-200 transition">Plan Finder</a>
                 <a href="#speedtest" onclick="handleNavTarget(event, 'full', '#speedtest')" class="hover:text-amber-200 transition">Speedtest</a>
+                <a href="#service-status" onclick="handleNavTarget(event, 'full', '#service-status')" class="hover:text-amber-200 transition">Service Status</a>
                 <a href="#apply" onclick="handleNavTarget(event, 'full', '#apply')" class="hover:text-amber-200 transition">Apply Online</a>
                 <a href="#complain" onclick="handleNavTarget(event, 'full', '#complain')" class="hover:text-amber-200 transition">Report Issue</a>
                 <a href="#coverage" onclick="handleNavTarget(event, 'full', '#coverage')" class="hover:text-amber-200 transition">Coverage &amp; FAQ</a>
@@ -202,6 +203,9 @@
                         </button>
                         <a href="#speedtest" class="px-4 py-3 rounded-xl bg-[#9d175d] hover:bg-[#831843] border border-pink-200/35 font-bold text-sm text-amber-200 transition flex items-center space-x-2">
                             <i class="fa-solid fa-gauge-high"></i><span>Speedtest</span>
+                        </a>
+                        <a href="#service-status" class="px-4 py-3 rounded-xl bg-[#9d175d] hover:bg-[#831843] border border-pink-200/35 font-bold text-sm text-white transition flex items-center space-x-2">
+                            <i class="fa-solid fa-satellite-dish text-amber-200"></i><span>Service Status</span>
                         </a>
                         <a href="#complain" class="px-5 py-3 rounded-xl bg-[#831843] hover:bg-[#701439] border border-pink-200/35 font-bold text-sm text-white transition flex items-center space-x-2">
                             <i class="fa-solid fa-headset text-amber-200"></i><span>Mag-Report ng Line / Modem Issue</span>
@@ -381,11 +385,11 @@
             </div>
         </section>
 
-        <!-- TACS FIBER SPEEDTEST SECTION -->
+        <!-- TACS FIBER SPEEDTEST SECTION (v5) -->
         <section id="speedtest" class="max-w-4xl mx-auto px-4 pb-12">
             <div class="text-center max-w-2xl mx-auto mb-5 space-y-1.5">
                 <span class="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#9d175d] border border-pink-200 text-[10px] font-extrabold uppercase tracking-wider">
-                    <i class="fa-solid fa-gauge-high mr-1"></i>Subscriber Speed Check
+                    <i class="fa-solid fa-gauge-high mr-1"></i>Subscriber Speed Check (v5)
                 </span>
                 <h2 class="text-2xl md:text-3xl font-extrabold text-[#500724]">TacsFiber Speedtest</h2>
                 <p class="text-xs md:text-sm text-[#701439]/85">
@@ -445,6 +449,49 @@
                         class="px-4 py-2 rounded-xl bg-[#831843] hover:bg-[#701439] text-amber-200 font-bold text-xs inline-flex items-center space-x-1.5 cursor-pointer transition">
                         <i class="fa-solid fa-paperclip"></i><span>Attach Result to Complain Form</span>
                     </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICE REACHABILITY & STATUS CHECK SECTION -->
+        <section id="service-status" class="max-w-4xl mx-auto px-4 pb-12">
+            <div class="text-center max-w-2xl mx-auto mb-5 space-y-1.5">
+                <span class="inline-block px-3 py-1 rounded-full bg-pink-100 text-[#9d175d] border border-pink-200 text-[10px] font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-satellite-dish mr-1"></i>App &amp; Site Reachability Check
+                </span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-[#500724]">Service Reachability Check</h2>
+                <p class="text-xs md:text-sm text-[#701439]/85">
+                    Sinusubukan nito mula sa browser at line mo kung mabilis na naaabot ang mga piling serbisyo (Facebook, Messenger, YouTube, Google, CDN/Gaming hosts). Paalala: <strong>reachability &amp; response check</strong> ito mula sa iyong device/network—hindi global outage graph ng buong bansa.
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 md:p-8 space-y-5 text-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-pink-200/80 pb-4">
+                    <div>
+                        <h3 class="font-extrabold text-base text-[#500724]">Live Endpoint Reachability Monitor</h3>
+                        <p id="svc-last-checked" class="text-[11px] text-[#701439]/80 mt-0.5">Hindi pa nasusubukan • Handa nang i-check</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" id="svc-run-btn" onclick="runServiceReachabilityCheck()"
+                            class="px-4 py-2.5 rounded-xl bg-[#9d175d] hover:bg-[#be185d] text-white font-extrabold text-xs uppercase tracking-wider shadow-sm transition cursor-pointer inline-flex items-center space-x-1.5">
+                            <i class="fa-solid fa-rotate"></i><span>Check All Services</span>
+                        </button>
+                        <button type="button" onclick="attachServiceStatusToComplain()"
+                            class="px-3.5 py-2.5 rounded-xl bg-[#831843] hover:bg-[#701439] text-amber-200 border border-pink-300/30 font-bold text-xs inline-flex items-center space-x-1.5 cursor-pointer transition">
+                            <i class="fa-solid fa-paperclip"></i><span>Attach to Complain</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="svc-cards-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-pink-100/75 border border-pink-200 text-[#500724] leading-relaxed flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <p id="svc-summary-text" class="font-semibold">
+                        I-click ang <strong>Check All Services</strong> para masukat ang response time at reachability mula sa koneksyon mo ngayon.
+                    </p>
+                    <span class="text-[11px] font-bold text-[#831843] shrink-0">Timeout: 4.5s per target</span>
                 </div>
             </div>
         </section>
@@ -1075,7 +1122,6 @@
 
             if (samples.length === 0) return 18;
             samples.sort((a, b) => a - b);
-            // Discard highest spike if at least 3 valid samples exist, then average lowest two for steady baseline ping
             const trimmed = samples.length >= 3 ? samples.slice(0, -1) : samples;
             const topTwo = trimmed.slice(0, Math.min(2, trimmed.length));
             return Math.round(topTwo.reduce((sum, v) => sum + v, 0) / topTwo.length);
@@ -1100,7 +1146,6 @@
         }
 
         async function measureDownloadMbps(onTick) {
-            // 2 concurrent streams of 10MB each (~20MB total) for better TCP window utilization
             const streamConfigs = [
                 {
                     expectedBytes: 10000000,
@@ -1127,7 +1172,6 @@
 
             const sampleTimer = setInterval(() => {
                 const elapsedSec = (performance.now() - start) / 1000;
-                // Skip first 350ms slow-start ramp-up for cleaner steady-state reading
                 if (elapsedSec >= 0.35 && totalReceived > 0) {
                     const instMbps = ((totalReceived * 8) / 1e6) / elapsedSec;
                     samplesMbps.push(instMbps);
@@ -1166,7 +1210,6 @@
             const overallMbps = ((totalReceived * 8) / 1e6) / totalSec;
 
             if (samplesMbps.length >= 3) {
-                // Use median/upper-trimmed average of steady samples blended with overall throughput
                 const sorted = [...samplesMbps].sort((a, b) => a - b);
                 const midSlice = sorted.slice(Math.floor(sorted.length * 0.25));
                 const steadyAvg = midSlice.reduce((s, v) => s + v, 0) / midSlice.length;
@@ -1176,7 +1219,6 @@
         }
 
         async function measureUploadMbps(onTick) {
-            // Test two upload sizes (1MB then 3MB) and take the stronger consistent reading
             const sizes = [1 * 1024 * 1024, 3 * 1024 * 1024];
             const uploadReadings = [];
 
@@ -1291,7 +1333,212 @@
             const desc = document.getElementById('cmp-desc');
             if (desc) {
                 const current = desc.value.trim();
-                desc.value = current ? `${current}\n${lastSpeedtestSummary}` : lastSpeedtestSummary;
+                desc.value = current ? `${current}
+${lastSpeedtestSummary}` : lastSpeedtestSummary;
+            }
+            exitIsolatedPlansToFullPage('#complain');
+        }
+
+        const SERVICE_TARGETS = [
+            {
+                id: 'facebook',
+                name: 'Facebook',
+                category: 'Social',
+                icon: 'fa-brands fa-facebook',
+                probeUrl: 'https://www.facebook.com/favicon.ico'
+            },
+            {
+                id: 'messenger',
+                name: 'Messenger',
+                category: 'Chat / Meta',
+                icon: 'fa-brands fa-facebook-messenger',
+                probeUrl: 'https://m.me/favicon.ico'
+            },
+            {
+                id: 'youtube',
+                name: 'YouTube',
+                category: 'Video / Streaming',
+                icon: 'fa-brands fa-youtube',
+                probeUrl: 'https://www.youtube.com/favicon.ico'
+            },
+            {
+                id: 'google',
+                name: 'Google / Search',
+                category: 'Web & DNS',
+                icon: 'fa-brands fa-google',
+                probeUrl: 'https://www.google.com/favicon.ico'
+            },
+            {
+                id: 'cloudflare-edge',
+                name: 'Cloudflare Edge / Gaming CDN',
+                category: 'Low-Latency Route',
+                icon: 'fa-solid fa-bolt',
+                probeUrl: 'https://speed.cloudflare.com/__down?bytes=2000'
+            },
+            {
+                id: 'cachefly-cdn',
+                name: 'CacheFly Global CDN',
+                category: 'App & Asset Delivery',
+                icon: 'fa-solid fa-server',
+                probeUrl: 'https://cachefly.cachefly.net/10mb.test'
+            }
+        ];
+
+        const serviceStatusState = {};
+        let lastServiceCheckSummary = '';
+
+        function renderServiceCards() {
+            const grid = document.getElementById('svc-cards-grid');
+            if (!grid) return;
+            grid.innerHTML = SERVICE_TARGETS.map(svc => {
+                const st = serviceStatusState[svc.id] || {
+                    badgeText: 'Ready',
+                    badgeClass: 'bg-pink-100 text-[#831843] border border-pink-200',
+                    detail: 'Hindi pa nasusubukan',
+                    latencyText: '-- ms'
+                };
+                return `
+                    <div id="svc-card-${svc.id}" class="bg-white rounded-2xl border border-pink-200 p-4 flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-pink-50 border border-pink-200 text-[#9d175d] flex items-center justify-center shrink-0 text-sm">
+                                    <i class="${svc.icon}"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-extrabold text-[#500724] truncate">${escapeHtml(svc.name)}</p>
+                                    <p class="text-[10px] text-[#701439]/75 font-semibold">${escapeHtml(svc.category)}</p>
+                                </div>
+                            </div>
+                            <span id="svc-badge-${svc.id}" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${st.badgeClass}">
+                                ${escapeHtml(st.badgeText)}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-1 border-t border-pink-100">
+                            <span id="svc-detail-${svc.id}" class="text-[#701439]/85 truncate pr-2">${escapeHtml(st.detail)}</span>
+                            <span id="svc-ms-${svc.id}" class="font-extrabold text-[#500724] shrink-0">${escapeHtml(st.latencyText)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function probeSingleService(svc) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 4500);
+            const sep = svc.probeUrl.includes('?') ? '&' : '?';
+            const targetUrl = `${svc.probeUrl}${sep}_t=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            const start = performance.now();
+
+            try {
+                await fetch(targetUrl, {
+                    mode: 'no-cors',
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                const ms = Math.max(1, Math.round(performance.now() - start));
+                if (ms > 1200) {
+                    return {
+                        status: 'slow',
+                        ms,
+                        badgeText: 'Slow / High ms',
+                        badgeClass: 'bg-amber-100 text-amber-900 border border-amber-300',
+                        detail: 'Naabot pero mabagal ang sagot'
+                    };
+                }
+                return {
+                    status: 'ok',
+                    ms,
+                    badgeText: 'Reachable',
+                    badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+                    detail: 'Normal na naaabot mula sa line'
+                };
+            } catch (err) {
+                clearTimeout(timer);
+                const isTimeout = err && err.name === 'AbortError';
+                return {
+                    status: 'down',
+                    ms: null,
+                    badgeText: isTimeout ? 'Timeout' : 'Unreachable',
+                    badgeClass: 'bg-rose-100 text-rose-900 border border-rose-300',
+                    detail: isTimeout ? 'Nag-time out (>4.5s)' : 'Hindi maabot o naka-block sa network'
+                };
+            }
+        }
+
+        async function runServiceReachabilityCheck() {
+            const btn = document.getElementById('svc-run-btn');
+            const lastCheckedEl = document.getElementById('svc-last-checked');
+            const summaryEl = document.getElementById('svc-summary-text');
+
+            if (btn) btn.disabled = true;
+            if (lastCheckedEl) lastCheckedEl.textContent = 'Sinusuri ang reachability ng mga serbisyo...';
+
+            SERVICE_TARGETS.forEach(svc => {
+                serviceStatusState[svc.id] = {
+                    badgeText: 'Checking...',
+                    badgeClass: 'bg-pink-100 text-[#9d175d] border border-pink-200',
+                    detail: 'Nagpapadala ng probe...',
+                    latencyText: '...'
+                };
+            });
+            renderServiceCards();
+
+            const results = await Promise.all(
+                SERVICE_TARGETS.map(async svc => {
+                    const res = await probeSingleService(svc);
+                    serviceStatusState[svc.id] = {
+                        badgeText: res.badgeText,
+                        badgeClass: res.badgeClass,
+                        detail: res.detail,
+                        latencyText: res.ms !== null ? `${res.ms} ms` : 'N/A'
+                    };
+                    renderServiceCards();
+                    return { svc, res };
+                })
+            );
+
+            const okCount = results.filter(r => r.res.status === 'ok').length;
+            const slowCount = results.filter(r => r.res.status === 'slow').length;
+            const downCount = results.filter(r => r.res.status === 'down').length;
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            if (lastCheckedEl) {
+                lastCheckedEl.textContent = `Huling na-check: ${nowStr} • ${okCount}/${results.length} Reachable`;
+            }
+
+            const compactList = results
+                .map(({ svc, res }) => `${svc.name}: ${res.badgeText}${res.ms !== null ? ` (${res.ms}ms)` : ''}`)
+                .join(' | ');
+
+            lastServiceCheckSummary = `Service Reachability (${nowStr}): ${okCount} OK, ${slowCount} Slow, ${downCount} Unreachable — ${compactList}`;
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `<strong>Resulta (${nowStr}):</strong> ${okCount} Reachable, ${slowCount} Slow/High ms, ${downCount} Unreachable/Timeout.`;
+            }
+
+            if (btn) btn.disabled = false;
+        }
+
+        function attachServiceStatusToComplain() {
+            if (!lastServiceCheckSummary) {
+                runServiceReachabilityCheck().then(() => {
+                    if (!lastServiceCheckSummary) return;
+                    const desc = document.getElementById('cmp-desc');
+                    if (desc) {
+                        const cur = desc.value.trim();
+                        desc.value = cur ? `${cur}
+${lastServiceCheckSummary}` : lastServiceCheckSummary;
+                    }
+                    exitIsolatedPlansToFullPage('#complain');
+                });
+                return;
+            }
+            const desc = document.getElementById('cmp-desc');
+            if (desc) {
+                const cur = desc.value.trim();
+                desc.value = cur ? `${cur}
+${lastServiceCheckSummary}` : lastServiceCheckSummary;
             }
             exitIsolatedPlansToFullPage('#complain');
         }
@@ -1680,7 +1927,8 @@
                 `Address/Landmark: ${address}`,
                 `Plan: ${plan}`,
                 `Preferred Date: ${prefDate}`
-            ].join('\n');
+            ].join('
+');
 
             if (channel === 'sms') {
                 showSmsPreview(message, 'app-result');
@@ -1712,7 +1960,8 @@
                 `Issue: ${issue}`,
                 `Modem Light: ${modem}`,
                 `Details/Landmark: ${desc}`
-            ].join('\n');
+            ].join('
+');
 
             if (channel === 'sms') {
                 showSmsPreview(message, 'cmp-result');
@@ -1728,6 +1977,7 @@
         applySantaCapAssets();
         renderHeroSnowflakes();
         renderPlans();
+        renderServiceCards();
         setFinderMode('home');
         syncViewWithHash();
     </script>
