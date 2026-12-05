@@ -1333,7 +1333,8 @@
             const desc = document.getElementById('cmp-desc');
             if (desc) {
                 const current = desc.value.trim();
-                desc.value = current ? `${current}\n${lastSpeedtestSummary}` : lastSpeedtestSummary;
+                desc.value = current ? `${current}
+${lastSpeedtestSummary}` : lastSpeedtestSummary;
             }
             exitIsolatedPlansToFullPage('#complain');
         }
@@ -1526,7 +1527,8 @@
                     const desc = document.getElementById('cmp-desc');
                     if (desc) {
                         const cur = desc.value.trim();
-                        desc.value = cur ? `${cur}\n${lastServiceCheckSummary}` : lastServiceCheckSummary;
+                        desc.value = cur ? `${cur}
+${lastServiceCheckSummary}` : lastServiceCheckSummary;
                     }
                     exitIsolatedPlansToFullPage('#complain');
                 });
@@ -1535,7 +1537,8 @@
             const desc = document.getElementById('cmp-desc');
             if (desc) {
                 const cur = desc.value.trim();
-                desc.value = cur ? `${cur}\n${lastServiceCheckSummary}` : lastServiceCheckSummary;
+                desc.value = cur ? `${cur}
+${lastServiceCheckSummary}` : lastServiceCheckSummary;
             }
             exitIsolatedPlansToFullPage('#complain');
         }
@@ -1875,25 +1878,22 @@
             const box = document.getElementById(boxId);
             box.className = 'mt-4 p-4 rounded-2xl text-xs border bg-blue-50 border-blue-200 text-blue-950 space-y-2';
             box.innerHTML = `
-                <p class="font-extrabold"><i class="fa-solid fa-clipboard-check mr-1 text-blue-600"></i>Na-copy na ang detalye! Nire-redirect na sa Facebook (https://www.facebook.com/ronel.tacocong)...</p>
+                <p class="font-extrabold"><i class="fa-solid fa-clipboard-check mr-1 text-blue-600"></i>Na-copy na ang detalye! I-paste at i-send sa Facebook:</p>
                 <pre class="bg-white p-2.5 rounded-xl border border-blue-100 whitespace-pre-wrap font-sans text-[11px] text-slate-800">${escapeHtml(message)}</pre>
                 ${buildHelperButtonsHtml(message, boxId)}
                 <div class="flex flex-wrap gap-2 pt-1">
-                    <a href="${ADMIN_FB_PROFILE}" target="_blank" rel="noopener"
-                       class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold inline-flex items-center space-x-1.5">
-                        <i class="fa-brands fa-facebook"></i><span>Open Facebook Profile</span>
-                    </a>
                     <a href="${ADMIN_MESSENGER}" target="_blank" rel="noopener"
-                       class="px-3.5 py-2 rounded-xl bg-[#9d175d] hover:bg-[#831843] text-white font-bold inline-flex items-center space-x-1.5">
+                       class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold inline-flex items-center space-x-1.5">
                         <i class="fa-brands fa-facebook-messenger"></i><span>Open Messenger</span>
+                    </a>
+                    <a href="${ADMIN_FB_PROFILE}" target="_blank" rel="noopener"
+                       class="px-3.5 py-2 rounded-xl bg-[#9d175d] hover:bg-[#831843] text-white font-bold inline-flex items-center space-x-1.5">
+                        <i class="fa-brands fa-facebook"></i><span>Open Facebook Profile</span>
                     </a>
                 </div>
             `;
             box.classList.remove('hidden');
-            const popup = window.open(ADMIN_FB_PROFILE, '_blank', 'noopener');
-            if (!popup) {
-                window.location.href = ADMIN_FB_PROFILE;
-            }
+            window.open(ADMIN_FB_PROFILE, '_blank', 'noopener');
         }
 
         function showSmsPreview(message, boxId) {
@@ -1927,7 +1927,8 @@
                 `Address/Landmark: ${address}`,
                 `Plan: ${plan}`,
                 `Preferred Date: ${prefDate}`
-            ].join("\n");
+            ].join("
+");
 
             if (channel === 'sms') {
                 showSmsPreview(message, 'app-result');
@@ -1959,7 +1960,8 @@
                 `Issue: ${issue}`,
                 `Modem Light: ${modem}`,
                 `Details/Landmark: ${desc}`
-            ].join("\n");
+            ].join("
+");
 
             if (channel === 'sms') {
                 showSmsPreview(message, 'cmp-result');
